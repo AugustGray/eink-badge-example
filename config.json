@@ -1,0 +1,14 @@
+{
+  "name": "August",
+  "lastname": "Gray",
+  "github": "@Github",
+  "contact": "contact-info",
+  "qr_data": "https://github.com/AugustGray/eink-badge-example",
+  "module_shape": "dots",
+  "outer_shape": "circle",
+  "inner_shape": "circle",
+  "qr_size": 100,
+  "font_h1": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  "font_h2": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  "font_text": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+}

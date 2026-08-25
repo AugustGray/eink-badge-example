@@ -1,51 +1,64 @@
-from waveshare_epd import epd2in13_V4
-from PIL import Image, ImageDraw, ImageFont
-import qrcode
-import time
+"""E-ink badge: render a styled QR + contact text on the Waveshare 2.13" display.
 
-# Init display
-epd = epd2in13_V4.EPD()
-epd.init()
-epd.Clear(0xFF)
+Usage:
+  python3 qr-badge.py                    # show default badge on the e-ink panel
+  python3 qr-badge.py --config cfg.json  # show a saved config
+  python3 qr-badge.py --preview out.png  # render to a PNG (no display needed)
+  python3 qr-badge.py --list             # print valid shape names
+"""
 
-# Create blank image: 122x250
-image = Image.new('1', (epd.height, epd.width), 255)
-draw = ImageDraw.Draw(image)
+import argparse
 
-# ==== QR Code (Left half) ====
-qr = qrcode.QRCode(
-	version=1,
-	error_correction=qrcode.constants.ERROR_CORRECT_H,
-	box_size=4,
-	border=1,
+from badge_render import (
+    DOT_SHAPES,
+    ERROR_CORRECTIONS,
+    FRAME_SHAPES,
+    MODULE_SHAPES,
+    default_config,
+    load_config,
+    render_badge,
 )
-qr.add_data("https://github.com/AugustGray/eink-badge-example")
-qr.make(fit=True)
-qr_img = qr.make_image(fill_color="black", back_color="white")
 
-# Resize and paste
-qr_img = qr_img.resize((100, 100))
-image.paste(qr_img, (10, 10)) # x = 0 to 60
 
-# ==== Separator ====
-line_x = 124
-draw.line([(line_x, 0), (line_x, epd.width)], fill=0, width=2)
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Render the e-ink badge.")
+    ap.add_argument("--config", "-c", default=None, help="path to a config.json")
+    ap.add_argument(
+        "--preview",
+        default=None,
+        help="render to a PNG file instead of showing on the display",
+    )
+    ap.add_argument("--list", action="store_true", help="list valid shape names and exit")
+    args = ap.parse_args()
 
-# ==== Text (Right half) ====
-font_h1 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 18)
-font_h2 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 14)
-font_text = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 10)
+    if args.list:
+        print("error correction:", ", ".join(v for _, v in ERROR_CORRECTIONS))
+        print("module shapes:", ", ".join(v for _, v in MODULE_SHAPES))
+        print("eye frame shapes:", ", ".join(v for _, v in FRAME_SHAPES))
+        print("inner dot shapes:", ", ".join(v for _, v in DOT_SHAPES))
+        return
 
-# Position text right half (x = 65-122)
-text_x = line_x + 12
-draw.text((text_x, 20), "Name", font=font_h1, fill=0)
-draw.text((text_x, 40), "Lastname", font=font_h1, fill=0)
-draw.text((text_x, 60), "@Github", font=font_h2, fill=0)
-draw.text((text_x, 78), "contact-info", font=font_text, fill=0)
+    try:
+        cfg = load_config(args.config) if args.config else default_config()
+    except FileNotFoundError:
+        print(f"config not found: {args.config or 'config.json'}")
+        print("create one first with: python3 badge_make.py")
+        raise SystemExit(1)
 
-# ====  Rotate display ====
-image = image.rotate(180)
+    if args.preview:
+        render_badge(cfg).save(args.preview)
+        print(f"preview saved to {args.preview}")
+        return
 
-# ==== Display ====
-epd.display(epd.getbuffer(image))
-epd.sleep()
+    # Lazy import so the preview/render paths never need the display driver.
+    from waveshare_epd import epd2in13_V4
+
+    epd = epd2in13_V4.EPD()
+    epd.init()
+    epd.Clear(0xFF)
+    epd.display(epd.getbuffer(render_badge(cfg)))
+    epd.sleep()
+
+
+if __name__ == "__main__":
+    main()
