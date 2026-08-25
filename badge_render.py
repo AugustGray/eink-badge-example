@@ -85,8 +85,11 @@ class BadgeConfig:
     error_correction: str = "H"
     qr_size: int = 100
     font_h1: str = DEFAULT_FONT_H1
+    size_h1: int = 18
     font_h2: str = DEFAULT_FONT_H2
+    size_h2: int = 14
     font_text: str = DEFAULT_FONT_TEXT
+    size_text: int = 10
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -291,9 +294,9 @@ def render_badge(cfg: BadgeConfig) -> Image.Image:
     line_x = 124
     draw.line([(line_x, 0), (line_x, EPD_H)], fill=0, width=2)
     text_x = line_x + 12
-    font_h1 = _load_font(cfg.font_h1, 18)
-    font_h2 = _load_font(cfg.font_h2, 14)
-    font_text = _load_font(cfg.font_text, 10)
+    font_h1 = _load_font(cfg.font_h1, cfg.size_h1)
+    font_h2 = _load_font(cfg.font_h2, cfg.size_h2)
+    font_text = _load_font(cfg.font_text, cfg.size_text)
     draw.text((text_x, 20), cfg.name, font=font_h1, fill=0)
     draw.text((text_x, 40), cfg.lastname, font=font_h1, fill=0)
     draw.text((text_x, 60), cfg.github, font=font_h2, fill=0)

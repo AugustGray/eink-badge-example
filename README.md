@@ -6,6 +6,7 @@ The badge shows contact info (name, e-mail, phone) next to a **styled QR code** 
 
 ## Features
 - Display any custom text
+- Adjustable **font sizes** for each text line — defaults 18 (h1), 14 (h2), 10 (body)
 - Generate and display **QR codes** with customizable shapes:
   - **Data modules**: square, dots, rounded, fluid (organic mix of straight + curved edges)
   - **Eye frame** (finder outer ring) as one **whole solid shape**: square, rounded square, circle, leaf
@@ -109,6 +110,9 @@ Last Name [Gray]:
 User [@Github]:
 Contact [contact-info]:
 QR_URL [https://github.com/AugustGray/eink-badge-example]:
+h1 font size [18]:
+h2 font size [14]:
+text font size [10]:
 error correction level:
   1) L (~7%)
   2) M (~15%)
@@ -166,6 +170,24 @@ python3 badge_make.py          # file name: conference -> badge_conference.py
 Each generated script is independent, so you can share or run them separately.
 You can also edit the `CONFIG` dict at the top of a generated `badge_*.py` and
 re-run it.
+
+---
+
+## Text & fonts
+
+The badge shows four lines of text — name and last name (h1), GitHub user (h2)
+and contact (body). Each line has its own font size:
+
+| Setting | Line | Default |
+| --- | --- | --- |
+| `size_h1` | Name / Last Name | 18 |
+| `size_h2` | GitHub user | 14 |
+| `size_text` | Contact | 10 |
+
+`badge_make.py` asks for the three sizes; they end up in the `CONFIG` dict of
+the generated `badge_*.py`, so you can also edit them there and re-run. The font
+**files** are set the same way with `font_h1`, `font_h2` and `font_text` (paths
+to `.ttf` files, defaulting to DejaVu Sans Bold).
 
 ---
 

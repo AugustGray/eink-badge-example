@@ -9,6 +9,9 @@
   "inner_shape": "circle",
   "qr_size": 100,
   "font_h1": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  "size_h1": 18,
   "font_h2": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-  "font_text": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+  "size_h2": 14,
+  "font_text": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  "size_text": 10
 }

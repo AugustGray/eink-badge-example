@@ -29,6 +29,12 @@ TEXT_QUESTIONS = [
     ("qr_data", "QR_URL"),
 ]
 
+SIZE_QUESTIONS = [
+    ("size_h1", "h1 font size"),
+    ("size_h2", "h2 font size"),
+    ("size_text", "text font size"),
+]
+
 CHOICE_QUESTIONS = [
     ("error_correction", "error correction level", ERROR_CORRECTIONS),
     ("module_shape", "data pattern", MODULE_SHAPES),
@@ -100,6 +106,18 @@ def ask_choice(label: str, options: list[tuple[str, str]], default: str) -> str:
         print(f"  invalid — pick a number from 1 to {len(options)}")
 
 
+def ask_int(label: str, default: int) -> int:
+    prompt = f"{label} [{default}]: "
+    while True:
+        raw = input(prompt).strip()
+        if not raw:
+            return default
+        try:
+            return int(raw)
+        except ValueError:
+            print("  invalid — enter a number")
+
+
 def fmt_config(cfg: BadgeConfig) -> str:
     return "\n".join(f"        {key!r}: {value!r}," for key, value in cfg.to_dict().items())
 
@@ -123,6 +141,8 @@ def main() -> None:
     answers = {}
     for key, label in TEXT_QUESTIONS:
         answers[key] = ask_text(label, getattr(cfg, key))
+    for key, label in SIZE_QUESTIONS:
+        answers[key] = ask_int(label, getattr(cfg, key))
     for key, label, options in CHOICE_QUESTIONS:
         answers[key] = ask_choice(label, options, getattr(cfg, key))
 
